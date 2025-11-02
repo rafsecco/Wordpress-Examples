@@ -1,0 +1,16 @@
+{
+  "name": "WP Environment Basic Dev Container",
+  "dockerComposeFile": ["docker-compose.yml"],
+  "service": "wordpress",
+  "workspaceFolder": "/var/www/html",
+  "customizations": {
+    "vscode": {
+      "extensions": ["xdebug.php-pack"],
+      "settings": {
+        "php.executablePath": "/usr/local/bin/php",
+        "php.validate.executablePath": "/usr/local/bin/php"
+      }
+    }
+  },
+  "remoteUser": "root"
+}
