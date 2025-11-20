@@ -3,25 +3,26 @@
 PHP >= 8.1
 Composer
 
-## Comandos para instalar o Bedrock
+## Atualize o arquivo .env para o docker compose
 
+Execute o comando abaixo e edite o arquivo .env conforme necessário
 ```bash
-composer create-project roots/bedrock my-site
-cd my-site
-cp .env.example .env
-# Edite o arquivo .env com as configurações do seu banco de dados e outras variaveis de ambiente
-composer install
+mv .env.example .env
 ```
 
-<!-- cp .env my-site/.env -->
 
 ## Para rodar execute o comando do docker compose
-
 ```bash
 docker compose -p docker-bedrock up -d
 docker compose -p docker-bedrock --env-file my-site/.env up -d
 docker compose -p docker-bedrock down
 ```
+
+## Para instalar plugins via composer
+```bash
+composer require wpackagist-plugin/elementor
+```
+
 
 ### Links Uteis
 

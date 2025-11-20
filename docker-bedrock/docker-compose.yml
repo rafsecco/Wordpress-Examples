@@ -1,7 +1,6 @@
 services:
   database:
     image: mariadb:lts
-    # env_file: my-site/.env
     restart: unless-stopped
     ports:
       - ${DB_PORT}:3306
