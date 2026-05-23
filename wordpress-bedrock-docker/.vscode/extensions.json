@@ -1,0 +1,38 @@
+{
+  // Extensões recomendadas para o projeto.
+  // O VS Code sugere instalar automaticamente quando o projeto é aberto.
+  "recommendations": [
+    // --- PHP core ---
+    "xdebug.php-debug",
+    "bmewburn.vscode-intelephense-client",
+    "junstyle.php-cs-fixer",
+    "mehedidracula.php-namespace-resolver",
+
+    // --- WordPress ---
+    "wordpresstoolbox.wordpress-snippets",
+
+    // --- Docker ---
+    "ms-azuretools.vscode-docker",
+    "ms-vscode-remote.remote-containers",
+
+    // --- Qualidade e Git ---
+    "eamodio.gitlens",
+    "usernamehm.error-lens",
+    "sonarsource.sonarlint-vscode",
+
+    // --- Edição geral ---
+    "editorconfig.editorconfig",
+    "mikestead.dotenv",
+    "redhat.vscode-yaml",
+
+    // --- Extras ---
+    "rangav.vscode-thunder-client",
+    "bradlc.vscode-tailwindcss"
+  ],
+
+  // Extensões que NÃO devem ser usadas neste workspace
+  // (evita conflito com Intelephense)
+  "unwantedRecommendations": [
+    "felixfbecker.php-intellisense"
+  ]
+}

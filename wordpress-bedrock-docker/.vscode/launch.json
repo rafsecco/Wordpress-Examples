@@ -1,0 +1,76 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+
+    // -------------------------------------------------------------------------
+    // PHP — Xdebug (escuta conexões do container Docker)
+    // Ative no container: XDEBUG_MODE=debug no .env, depois make restart
+    // -------------------------------------------------------------------------
+    {
+      "name": "PHP: Xdebug (Docker DEV)",
+      "type": "php",
+      "request": "launch",
+      "port": 9003,
+      "pathMappings": {
+        // Caminho dentro do container → caminho local
+        "/var/www/html": "${workspaceFolder}"
+      },
+      "hostname": "0.0.0.0",
+      "log": false,
+      "xdebugSettings": {
+        "max_data":         1024,
+        "show_hidden":      1,
+        "max_children":     128,
+        "max_depth":        5
+      },
+      "ignore": [
+        "**/vendor/**/*.php",
+        "**/web/wp/**/*.php"
+      ]
+    },
+
+    // -------------------------------------------------------------------------
+    // PHP — Xdebug com log ativo (para depurar problemas de conexão)
+    // Útil quando o breakpoint não para: ative, veja o output e desative.
+    // -------------------------------------------------------------------------
+    {
+      "name": "PHP: Xdebug (verbose log)",
+      "type": "php",
+      "request": "launch",
+      "port": 9003,
+      "pathMappings": {
+        "/var/www/html": "${workspaceFolder}"
+      },
+      "hostname": "0.0.0.0",
+      "log": true
+    },
+
+    // -------------------------------------------------------------------------
+    // PHP — Rodar script/arquivo local (sem Docker, PHP local necessário)
+    // Útil para testar scripts avulsos fora do contexto WordPress.
+    // -------------------------------------------------------------------------
+    {
+      "name": "PHP: Arquivo atual (local)",
+      "type": "php",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}",
+      "port": 9003,
+      "runtimeExecutable": "php"
+    }
+
+  ],
+
+  // ---------------------------------------------------------------------------
+  // Compostos: iniciam múltiplas configurações de uma vez
+  // ---------------------------------------------------------------------------
+  "compounds": [
+    {
+      "name": "PHP: Xdebug + Watch logs",
+      "configurations": [
+        "PHP: Xdebug (Docker DEV)"
+      ],
+      "stopAll": true
+    }
+  ]
+}

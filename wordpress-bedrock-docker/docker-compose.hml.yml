@@ -1,0 +1,103 @@
+# =============================================================================
+# Docker Compose Override — Ambiente HML (on-premise)
+# Uso: make hml-up
+# =============================================================================
+
+name: wordpress-bedrock
+
+services:
+
+  php:
+    build:
+      context: ./docker/php
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.3}
+        APP_ENV: homologation
+    environment:
+      APP_ENV: homologation
+      APP_DEBUG: "false"
+      XDEBUG_MODE: "off"
+      WP_HOME: ${WP_HOME}
+      WP_SITEURL: ${WP_SITEURL}
+    volumes:
+      - ./site/web/app:/var/www/html/web/app:ro   # somente leitura em HML
+      - ./.env.hml:/var/www/html/.env:ro
+      - uploads_hml:/var/www/html/web/app/uploads
+      - php_socket:/var/run/php-fpm
+      - php_logs:/var/log/php
+      - php_fpm_logs:/var/log/php-fpm
+    restart: always
+
+  nginx:
+    ports: []   # sem exposição direta — gerenciado pelo proxy/firewall do host
+    volumes:
+      - ./site/web/app:/var/www/html/web/app:ro
+      - ./.env.hml:/var/www/html/.env:ro
+      - uploads_hml:/var/www/html/web/app/uploads:ro
+      - ./docker/nginx/ssl:/etc/nginx/ssl:ro       # certificados SSL
+      - php_socket:/var/run/php-fpm
+      - nginx_cache:/var/cache/nginx
+    restart: always
+
+  mysql:
+    ports: []   # sem exposição ao host em HML
+    volumes:
+      - mysql_data_hml:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+      - ${MYSQL_BACKUP_PATH:-/opt/backups/mysql}:/backups
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --innodb-buffer-pool-size=512M
+      --max-allowed-packet=64M
+      --slow-query-log=1
+      --long-query-time=2
+    restart: always
+
+  redis:
+    ports: []
+    command: >
+      redis-server
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+      --requirepass ${REDIS_PASSWORD}
+      --appendonly yes
+    volumes:
+      - redis_data_hml:/data
+    restart: always
+
+  mailhog:
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+    restart: always
+
+  mysql-backup:
+    image: fradelg/mysql-cron-backup:latest
+    container_name: wp_mysql_backup
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: root
+      MYSQL_PASS: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DB: ${DB_NAME}
+      MAX_BACKUPS: 14
+      INIT_BACKUP: "1"
+      CRON_TIME: "0 2 * * *"
+      GZIP_LEVEL: 9
+    volumes:
+      - ${MYSQL_BACKUP_PATH:-/opt/backups/mysql}:/backup
+    networks:
+      - wordpress_net
+    restart: always
+
+volumes:
+  mysql_data_hml:
+  redis_data_hml:
+  uploads_hml:
+  php_socket:
+  php_logs:
+  php_fpm_logs:
+  nginx_cache:

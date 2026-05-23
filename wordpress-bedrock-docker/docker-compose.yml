@@ -1,0 +1,190 @@
+# =============================================================================
+# Docker Compose — Ambiente DEV (local)
+# Uso: make up  ou  docker compose up -d
+#
+# Arquitetura:
+#   - WordPress core + Bedrock + vendor  →  DENTRO DA IMAGEM (multi-stage build)
+#   - site/web/app/ (tema, plugins)       →  VOLUME (hot-reload em DEV)
+#   - .env                                →  MONTADO em /var/www/html/.env
+# =============================================================================
+
+name: wordpress-bedrock
+
+x-php-env: &php-env
+  APP_ENV: development
+  APP_DEBUG: "true"
+  WP_HOME: ${WP_HOME:-http://localhost:8080}
+  WP_SITEURL: ${WP_SITEURL:-http://localhost:8080/wp}
+  DB_HOST: ${DB_HOST:-mysql}
+  DB_NAME: ${DB_NAME:-wordpress}
+  DB_USER: ${DB_USER:-wordpress}
+  DB_PASSWORD: ${DB_PASSWORD:-wordpress_secret}
+  DB_PREFIX: ${DB_PREFIX:-wp_}
+  REDIS_HOST: ${REDIS_HOST:-redis}
+  REDIS_PORT: ${REDIS_PORT:-6379}
+  WP_CACHE: ${WP_CACHE:-true}
+  SMTP_HOST: ${SMTP_HOST:-mailhog}
+  SMTP_PORT: ${SMTP_PORT:-1025}
+  AUTH_KEY: ${AUTH_KEY}
+  SECURE_AUTH_KEY: ${SECURE_AUTH_KEY}
+  LOGGED_IN_KEY: ${LOGGED_IN_KEY}
+  NONCE_KEY: ${NONCE_KEY}
+  AUTH_SALT: ${AUTH_SALT}
+  SECURE_AUTH_SALT: ${SECURE_AUTH_SALT}
+  LOGGED_IN_SALT: ${LOGGED_IN_SALT}
+  NONCE_SALT: ${NONCE_SALT}
+  XDEBUG_MODE: ${XDEBUG_MODE:-debug}
+  XDEBUG_CONFIG: "client_host=${XDEBUG_CLIENT_HOST:-host.docker.internal} client_port=${XDEBUG_CLIENT_PORT:-9003}"
+
+x-php-volumes: &php-volumes
+  - ./site/web/app:/var/www/html/web/app   # apenas seu código (tema/plugins)
+  - ./.env:/var/www/html/.env:ro            # .env único para Docker + Bedrock
+  - uploads:/var/www/html/web/app/uploads  # uploads persistentes (volume nomeado)
+  - php_socket:/var/run/php-fpm
+  - php_logs:/var/log/php
+  - php_fpm_logs:/var/log/php-fpm
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # PHP-FPM (Bedrock já instalado na imagem via multi-stage build)
+  # ---------------------------------------------------------------------------
+  php:
+    build:
+      context: ./docker/php
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.3}
+        APP_ENV: development
+    container_name: wp_php
+    environment:
+      <<: *php-env
+    volumes: *php-volumes
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - wordpress_net
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ---------------------------------------------------------------------------
+  # Nginx
+  # ---------------------------------------------------------------------------
+  nginx:
+    build:
+      context: ./docker/nginx
+    container_name: wp_nginx
+    ports:
+      - "${NGINX_HTTP_PORT:-8080}:80"
+      - "${NGINX_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./site/web/app:/var/www/html/web/app:ro
+      - ./.env:/var/www/html/.env:ro
+      - uploads:/var/www/html/web/app/uploads:ro
+      - php_socket:/var/run/php-fpm
+      - nginx_cache:/var/cache/nginx
+    networks:
+      - wordpress_net
+    depends_on:
+      php:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost/nginx-health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # MySQL 8.0
+  # ---------------------------------------------------------------------------
+  mysql:
+    image: mysql:${MYSQL_VERSION:-8.0}
+    container_name: wp_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_secret}
+      MYSQL_DATABASE: ${DB_NAME:-wordpress}
+      MYSQL_USER: ${DB_USER:-wordpress}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-wordpress_secret}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "3306:3306"
+    networks:
+      - wordpress_net
+    restart: unless-stopped
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --innodb-buffer-pool-size=256M
+      --max-allowed-packet=64M
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root_secret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # Redis
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:${REDIS_VERSION:-7.2}-alpine
+    container_name: wp_redis
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - wordpress_net
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # Mailhog
+  # ---------------------------------------------------------------------------
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: wp_mailhog
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    networks:
+      - wordpress_net
+    restart: unless-stopped
+
+# =============================================================================
+# Volumes
+# =============================================================================
+volumes:
+  mysql_data:
+  redis_data:
+  uploads:       # uploads persistentes entre rebuilds da imagem
+  php_socket:
+  php_logs:
+  php_fpm_logs:
+  nginx_cache:
+
+# =============================================================================
+# Redes
+# =============================================================================
+networks:
+  wordpress_net:
+    driver: bridge
+    name: wordpress_net
