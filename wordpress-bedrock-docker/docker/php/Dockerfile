@@ -35,21 +35,8 @@ COPY bedrock-config/ ./config/
 # Garante que a estrutura base do web/app existe
 RUN mkdir -p web/app/uploads web/app/themes web/app/plugins web/app/mu-plugins
 
-# Cria wp-config.php e index.php do Bedrock
-RUN cat > web/wp-config.php << 'WPCONFIG'
-<?php
-/** Bootstraps Bedrock */
-require_once dirname(__DIR__) . '/vendor/autoload.php';
-require_once dirname(__DIR__) . '/config/application.php';
-require_once ABSPATH . 'wp-settings.php';
-WPCONFIG
-
-RUN cat > web/index.php << 'WPINDEX'
-<?php
-/** WordPress entry point para Bedrock */
-define('WP_USE_THEMES', true);
-require(dirname(__FILE__) . '/wp/wp-blog-header.php');
-WPINDEX
+COPY wp-config.php web/wp-config.php
+COPY wp-index.php  web/index.php
 
 # -----------------------------------------------------------------------------
 # Stage 2: Runtime — PHP-FPM com extensões e Bedrock instalado
@@ -61,62 +48,25 @@ LABEL description="PHP-FPM + WordPress Bedrock (multi-stage)"
 
 ARG APP_ENV=development
 
-# Dependências do sistema (inclui phpize_deps para compilar extensões PECL)
+# Dependências, extensões PHP, PECL e WP-CLI numa única camada
 RUN apk add --no-cache \
-    bash \
-    curl \
-    git \
-    unzip \
-    zip \
-    libzip-dev \
-    libpng-dev \
-    libjpeg-turbo-dev \
-    libwebp-dev \
-    freetype-dev \
-    icu-dev \
-    oniguruma-dev \
-    libxml2-dev \
-    imagemagick \
-    imagemagick-dev \
-    shadow \
-    mysql-client \
-    less \
-    fcgi \
-    linux-headers \
-    $PHPIZE_DEPS
-
-# Extensões PHP
-RUN docker-php-ext-configure gd \
-        --with-freetype \
-        --with-jpeg \
-        --with-webp \
+        bash curl git unzip zip \
+        libzip-dev libpng-dev libjpeg-turbo-dev libwebp-dev freetype-dev \
+        icu-dev oniguruma-dev libxml2-dev \
+        imagemagick imagemagick-dev \
+        shadow mysql-client less fcgi \
+        linux-headers $PHPIZE_DEPS \
+    && docker-php-ext-configure gd \
+        --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j$(nproc) \
-        gd \
-        mysqli \
-        pdo \
-        pdo_mysql \
-        zip \
-        intl \
-        mbstring \
-        xml \
-        soap \
-        opcache \
-        exif \
-        bcmath
-
-RUN pecl channel-update pecl.php.net \
-    && pecl install redis \
-    && docker-php-ext-enable redis
-
-RUN pecl install imagick && docker-php-ext-enable imagick
-
-# Xdebug apenas em DEV
-RUN if [ "$APP_ENV" = "development" ]; then \
-        pecl install xdebug && docker-php-ext-enable xdebug; \
-    fi
-
-# WP-CLI
-RUN curl -sO https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
+        gd mysqli pdo pdo_mysql zip intl mbstring xml soap opcache exif bcmath \
+    && pecl channel-update pecl.php.net \
+    && pecl install redis && docker-php-ext-enable redis \
+    && pecl install imagick && docker-php-ext-enable imagick \
+    && if [ "$APP_ENV" = "development" ]; then \
+           pecl install xdebug && docker-php-ext-enable xdebug; \
+       fi \
+    && curl -sO https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
     && chmod +x wp-cli.phar \
     && mv wp-cli.phar /usr/local/bin/wp
 
@@ -124,10 +74,9 @@ RUN curl -sO https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cl
 COPY php.ini      /usr/local/etc/php/conf.d/custom.ini
 COPY php-fpm.conf /usr/local/etc/php-fpm.d/www.conf
 COPY healthcheck.sh /usr/local/bin/healthcheck
-RUN chmod +x /usr/local/bin/healthcheck
-
-# Ajusta UID do www-data para compatibilidade com host Linux
-RUN usermod -u 1000 www-data && groupmod -g 1000 www-data
+RUN chmod +x /usr/local/bin/healthcheck \
+    && usermod -u 1000 www-data \
+    && groupmod -g 1000 www-data
 
 # Copia Bedrock + WordPress instalados pelo stage builder
 COPY --from=builder --chown=www-data:www-data /bedrock /var/www/html

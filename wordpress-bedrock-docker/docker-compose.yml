@@ -40,9 +40,6 @@ x-php-volumes: &php-volumes
   - ./site/web/app:/var/www/html/web/app   # apenas seu código (tema/plugins)
   - ./.env:/var/www/html/.env:ro            # .env único para Docker + Bedrock
   - uploads:/var/www/html/web/app/uploads  # uploads persistentes (volume nomeado)
-  - php_socket:/var/run/php-fpm
-  - php_logs:/var/log/php
-  - php_fpm_logs:/var/log/php-fpm
 
 services:
 
@@ -90,7 +87,6 @@ services:
       - ./site/web/app:/var/www/html/web/app:ro
       - ./.env:/var/www/html/.env:ro
       - uploads:/var/www/html/web/app/uploads:ro
-      - php_socket:/var/run/php-fpm
       - nginx_cache:/var/cache/nginx
     networks:
       - wordpress_net
@@ -176,9 +172,6 @@ volumes:
   mysql_data:
   redis_data:
   uploads:       # uploads persistentes entre rebuilds da imagem
-  php_socket:
-  php_logs:
-  php_fpm_logs:
   nginx_cache:
 
 # =============================================================================
