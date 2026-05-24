@@ -27,6 +27,20 @@ RESET  := \033[0m
 # SETUP
 # =============================================================================
 
+.PHONY: composer-lock
+composer-lock: ## Gera/atualiza docker/php/composer.lock via container Docker
+	@echo -e "$(CYAN)📦 Gerando composer.lock via Docker...$(RESET)"
+	@COMPOSER_DIR="$$(cd docker/php && pwd)"; \
+	docker run --rm \
+		-v "$$COMPOSER_DIR:/app" \
+		composer:2.7 update \
+		--no-scripts \
+		--no-interaction \
+		--no-progress \
+		--prefer-dist
+	@echo -e "$(GREEN)✅ composer.lock gerado em docker/php/composer.lock$(RESET)"
+	@echo -e "$(YELLOW)👉 Commit o arquivo e rode: make build$(RESET)"
+
 .PHONY: install
 install: ## Setup completo DEV (primeira vez)
 	@chmod +x scripts/setup.sh scripts/generate-salts.sh

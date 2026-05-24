@@ -51,3 +51,5 @@ build/
 
 # Composer lock do Bedrock fica em docker/php/composer.lock (versionado)
 # O lock do site/ não existe mais — composer roda no build da imagem
+docker/php/vendor/
+docker/php/web/

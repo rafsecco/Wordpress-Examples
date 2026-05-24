@@ -61,7 +61,7 @@ LABEL description="PHP-FPM + WordPress Bedrock (multi-stage)"
 
 ARG APP_ENV=development
 
-# Dependências do sistema
+# Dependências do sistema (inclui phpize_deps para compilar extensões PECL)
 RUN apk add --no-cache \
     bash \
     curl \
@@ -81,7 +81,9 @@ RUN apk add --no-cache \
     shadow \
     mysql-client \
     less \
-    fcgi
+    fcgi \
+    linux-headers \
+    $PHPIZE_DEPS
 
 # Extensões PHP
 RUN docker-php-ext-configure gd \
@@ -102,7 +104,10 @@ RUN docker-php-ext-configure gd \
         exif \
         bcmath
 
-RUN pecl install redis && docker-php-ext-enable redis
+RUN pecl channel-update pecl.php.net \
+    && pecl install redis \
+    && docker-php-ext-enable redis
+
 RUN pecl install imagick && docker-php-ext-enable imagick
 
 # Xdebug apenas em DEV
