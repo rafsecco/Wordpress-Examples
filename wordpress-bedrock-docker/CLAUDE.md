@@ -12,16 +12,12 @@
 
 ## Estrutura
 
-- O Bedrock está em `/site`
-- O WordPress público está em `/site/web`
-- Temas ficam em `/site/web/app/themes`
-- Plugins ficam em `/site/web/app/plugins`
-
-## Tema customizado
-
-O tema principal é:
-
-`site/web/app/themes/meu-tema`
+- O Bedrock NÃO existe no host. Ele é clonado dentro do container PHP.
+- Temas ficam em `/app/themes`
+- Plugins ficam em `/app/plugins`
+- mu-Plugins ficam em `/app/mu-plugins`
+- uploads ficam em `/app/uploads`
+- Outros arquivos que precisam estar no ambiente do bedrock em `/app`
 
 ## Regras importantes
 

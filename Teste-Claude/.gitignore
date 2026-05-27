@@ -1,0 +1,27 @@
+# Ambiente
+.env
+*.env.local
+
+# WordPress: Uploads
+site/web/app/uploads/*
+!site/web/app/uploads/.gitkeep
+
+# WordPress: Thema padrão
+site/web/app/themes/twentytwentyfive
+
+# WordPress: plugins
+site/web/app/mu-plugins/bedrock-disallow-indexing
+site/web/app/mu-plugins/bedrock-autoloader.php
+
+# Cache
+site/web/app/cache/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+
