@@ -67,7 +67,8 @@
     "*.env*": "dotenv",
     "docker-compose*.yml": "dockercompose",
     "Dockerfile*": "dockerfile",
-    "*.php": "php"
+    "*.php": "php",
+    "*.module": "php"
   },
 
   // --- YAML (docker-compose) ---
@@ -96,5 +97,6 @@
 
   // --- Terminal integrado ---
   "terminal.integrated.defaultProfile.linux": "bash",
-  "terminal.integrated.defaultProfile.osx": "zsh"
+  "terminal.integrated.defaultProfile.osx": "zsh",
+  "makefile.configureOnOpen": false
 }

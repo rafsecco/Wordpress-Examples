@@ -10,6 +10,7 @@
 
     // --- WordPress ---
     "wordpresstoolbox.wordpress-snippets",
+    "wordpresstoolbox.wordpress-toolbox",
 
     // --- Docker ---
     "ms-azuretools.vscode-docker",
@@ -24,6 +25,9 @@
     "editorconfig.editorconfig",
     "mikestead.dotenv",
     "redhat.vscode-yaml",
+    "esbenp.prettier-vscode",
+    "streetsidesoftware.code-spell-checker",
+    "mhutchie.git-graph",
 
     // --- Extras ---
     "rangav.vscode-thunder-client",
