@@ -1,0 +1,8 @@
+# Normaliza line endings
+* text=auto
+
+# Arquivos que devem ter LF obrigatório (Linux/Docker)
+*.sh        text eol=lf
+Dockerfile* text eol=lf
+docker/**/*.conf text eol=lf
+docker/**/*.ini  text eol=lf

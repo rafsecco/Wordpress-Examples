@@ -1,0 +1,28 @@
+# Ambiente
+.env
+*.env.local
+
+# WordPress: Uploads (gerados em runtime)
+src/uploads/*
+!src/uploads/.gitkeep
+
+# Bedrock/Composer: temas WordPress padrão (wpackagist-theme/twenty*)
+src/themes/twenty*/
+
+# Bedrock/Composer: mu-plugins automáticos do Bedrock
+src/mu-plugins/bedrock-autoloader.php
+src/mu-plugins/bedrock-disallow-indexing
+
+# Bedrock/Composer: plugins gerenciados via composer.json
+# Preserva src/plugins/custom/ onde ficam os plugins próprios
+src/plugins/*
+!src/plugins/custom/
+!src/plugins/.gitkeep
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
