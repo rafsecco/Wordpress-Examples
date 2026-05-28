@@ -200,11 +200,14 @@ docker compose up -d php
 
 - XML-RPC desabilitado
 - Execução de PHP bloqueada em `/uploads`
-- Uploads de documentos (PDF, DOC, XLS, PPT) bloqueados por padrão
 - Arquivos ocultos (`.*`) bloqueados pelo Nginx
 - Headers de segurança aplicados em HML/produção
 
 Consulte [docs/SECURITY.md](docs/SECURITY.md) e [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md) para detalhes completos.
+
+## Próximas implementações
+
+- **Uploads de documentos restritos (PDF, DOC, XLS, PPT):** documentos enviados via painel WordPress são públicos por URL direta. A ser implementado controle de acesso via plugin de download com autenticação (ex: Download Monitor) ou armazenamento externo com URLs assinadas (ex: AWS S3, Cloudflare R2).
 
 ## Extensões VS Code recomendadas
 
