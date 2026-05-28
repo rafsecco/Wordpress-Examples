@@ -23,7 +23,7 @@
 ## Regras importantes
 
 - Nunca editar arquivos do core WordPress
-- Nunca editar `/site/web/wp` ou o wp-core
+- Nunca editar `/var/www/html/web/wp` ou o wp-core
 - Preferir hooks e filters WordPress
 - Sempre usar escaping:
   - esc_html
@@ -51,7 +51,7 @@
 
 - Porta 9003
 - pathMappings:
-  `/var/www/html -> ${workspaceFolder}/site`
+  `/var/www/html/web/app -> ${workspaceFolder}/src`
 
 ## Front-end
 

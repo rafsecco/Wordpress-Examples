@@ -7,7 +7,7 @@
       "request": "launch",
       "port": 9003,
       "pathMappings": {
-        "/var/www/html": "${workspaceFolder}/site"
+        "/var/www/html/web/app": "${workspaceFolder}/src"
       }
     }
   ]

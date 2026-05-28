@@ -2,19 +2,22 @@
 .env
 *.env.local
 
-# WordPress: Uploads
-site/web/app/uploads/*
-!site/web/app/uploads/.gitkeep
+# WordPress: Uploads (gerados em runtime)
+src/uploads/*
+!src/uploads/.gitkeep
 
-# WordPress: Thema padrão
-site/web/app/themes/twentytwentyfive
+# Bedrock/Composer: temas WordPress padrão (wpackagist-theme/twenty*)
+src/themes/twenty*/
 
-# WordPress: plugins
-site/web/app/mu-plugins/bedrock-disallow-indexing
-site/web/app/mu-plugins/bedrock-autoloader.php
+# Bedrock/Composer: mu-plugins automáticos do Bedrock
+src/mu-plugins/bedrock-autoloader.php
+src/mu-plugins/bedrock-disallow-indexing
 
-# Cache
-site/web/app/cache/
+# Bedrock/Composer: plugins gerenciados via composer.json
+# Preserva src/plugins/custom/ onde ficam os plugins próprios
+src/plugins/*
+!src/plugins/custom/
+!src/plugins/.gitkeep
 
 # Node
 node_modules/
@@ -23,5 +26,3 @@ node_modules/
 .DS_Store
 Thumbs.db
 desktop.ini
-
-

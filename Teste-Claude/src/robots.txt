@@ -1,0 +1,20 @@
+User-agent: *
+
+# WordPress admin (Bedrock: core em /wp/)
+Disallow: /wp/wp-admin/
+Allow: /wp/wp-admin/admin-ajax.php
+Disallow: /wp/wp-includes/
+
+# Bedrock: cache interno
+Disallow: /app/cache/
+
+# Uploads: impede indexação de documentos
+Disallow: /app/uploads/*.pdf
+Disallow: /app/uploads/*.doc
+Disallow: /app/uploads/*.docx
+Disallow: /app/uploads/*.xls
+Disallow: /app/uploads/*.xlsx
+Disallow: /app/uploads/*.ppt
+Disallow: /app/uploads/*.pptx
+
+Sitemap: https://seusite.com/sitemap.xml

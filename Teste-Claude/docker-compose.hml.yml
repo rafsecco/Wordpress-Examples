@@ -5,10 +5,11 @@ services:
       - "${NGINX_PORT:-80}:80"
     volumes:
       - ./docker/nginx/hml.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./src/robots.txt:/etc/nginx/robots.txt:ro
       - bedrock:/var/www/html:ro
-      - ./site/web/app/themes:/var/www/html/web/app/themes:ro
-      - ./site/web/app/plugins:/var/www/html/web/app/plugins:ro
-      - ./site/web/app/mu-plugins:/var/www/html/web/app/mu-plugins:ro
+      - ./src/themes:/var/www/html/web/app/themes:ro
+      - ./src/plugins:/var/www/html/web/app/plugins:ro
+      - ./src/mu-plugins:/var/www/html/web/app/mu-plugins:ro
       - uploads:/var/www/html/web/app/uploads:ro
     depends_on:
       php:
@@ -23,9 +24,9 @@ services:
       dockerfile: Dockerfile
     volumes:
       - bedrock:/var/www/html
-      - ./site/web/app/themes:/var/www/html/web/app/themes
-      - ./site/web/app/plugins:/var/www/html/web/app/plugins
-      - ./site/web/app/mu-plugins:/var/www/html/web/app/mu-plugins
+      - ./src/themes:/var/www/html/web/app/themes
+      - ./src/plugins:/var/www/html/web/app/plugins
+      - ./src/mu-plugins:/var/www/html/web/app/mu-plugins
       - uploads:/var/www/html/web/app/uploads
     env_file:
       - .env
