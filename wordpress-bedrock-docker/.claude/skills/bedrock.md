@@ -2,9 +2,7 @@
 
 ## Estrutura
 
-Bedrock está em:
-
-`/site`
+Bedrock deve ser instalado no dockerfile
 
 ## Regras
 

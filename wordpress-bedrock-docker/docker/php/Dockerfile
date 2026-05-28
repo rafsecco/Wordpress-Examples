@@ -1,96 +1,29 @@
-# =============================================================================
-# Multi-stage build — WordPress Bedrock
-# =============================================================================
-# Stage 1 (builder): instala Bedrock + dependências via Composer
-# Stage 2 (runtime): PHP-FPM com o Bedrock já instalado na imagem
-#
-# O que fica NA IMAGEM:  WordPress core, vendor/, Bedrock scaffolding
-# O que fica NO VOLUME:  site/web/app/ (seu tema, plugins e mu-plugins)
-# =============================================================================
+FROM php:8.3-fpm
 
-ARG PHP_VERSION=8.3
-
-# -----------------------------------------------------------------------------
-# Stage 1: Builder — Composer + Bedrock install
-# -----------------------------------------------------------------------------
-FROM composer:2.7 AS builder
-
-WORKDIR /bedrock
-
-# Copia composer.json e lock primeiro (aproveita cache do Docker)
-COPY composer.json composer.lock ./
-
-# Instala dependências de produção
-RUN composer install \
-    --no-dev \
-    --no-scripts \
-    --no-progress \
-    --no-interaction \
-    --prefer-dist \
-    --optimize-autoloader
-
-# Copia configuração do Bedrock
-COPY bedrock-config/ ./config/
-
-# Garante que a estrutura base do web/app existe
-RUN mkdir -p web/app/uploads web/app/themes web/app/plugins web/app/mu-plugins
-
-COPY wp-config.php web/wp-config.php
-COPY wp-index.php  web/index.php
-
-# -----------------------------------------------------------------------------
-# Stage 2: Runtime — PHP-FPM com extensões e Bedrock instalado
-# -----------------------------------------------------------------------------
-FROM php:${PHP_VERSION}-fpm-alpine AS runtime
-
-LABEL maintainer="your-team@example.com"
-LABEL description="PHP-FPM + WordPress Bedrock (multi-stage)"
-
-ARG APP_ENV=development
-
-# Dependências, extensões PHP, PECL e WP-CLI numa única camada
-RUN apk add --no-cache \
-        bash curl git unzip zip \
-        libzip-dev libpng-dev libjpeg-turbo-dev libwebp-dev freetype-dev \
-        icu-dev oniguruma-dev libxml2-dev \
-        imagemagick imagemagick-dev \
-        shadow mysql-client less fcgi \
-        linux-headers $PHPIZE_DEPS \
-    && docker-php-ext-configure gd \
-        --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j$(nproc) \
-        gd mysqli pdo pdo_mysql zip intl mbstring xml soap opcache exif bcmath \
-    && pecl channel-update pecl.php.net \
-    && pecl install redis && docker-php-ext-enable redis \
-    && pecl install imagick && docker-php-ext-enable imagick \
-    && if [ "$APP_ENV" = "development" ]; then \
-           pecl install xdebug && docker-php-ext-enable xdebug; \
-       fi \
+RUN apt-get update && apt-get install -y \
+    git curl libpng-dev libonig-dev libxml2-dev \
+    libzip-dev libicu-dev zip unzip \
+    && docker-php-ext-install pdo_mysql mysqli mbstring exif pcntl bcmath gd zip intl opcache \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
     && curl -sO https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
     && chmod +x wp-cli.phar \
-    && mv wp-cli.phar /usr/local/bin/wp
+    && mv wp-cli.phar /usr/local/bin/wp \
+    && rm -rf /var/lib/apt/lists/*
 
-# Configurações PHP e FPM
-COPY php.ini      /usr/local/etc/php/conf.d/custom.ini
-COPY php-fpm.conf /usr/local/etc/php-fpm.d/www.conf
-COPY healthcheck.sh /usr/local/bin/healthcheck
-RUN chmod +x /usr/local/bin/healthcheck \
-    && usermod -u 1000 www-data \
-    && groupmod -g 1000 www-data
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Copia Bedrock + WordPress instalados pelo stage builder
-COPY --from=builder --chown=www-data:www-data /bedrock /var/www/html
+COPY php.ini         /usr/local/etc/php/conf.d/99-custom.ini
+COPY zzz-custom.conf /usr/local/etc/php-fpm.d/zzz-custom.conf
+
+# Pré-instala Bedrock no build; o entrypoint copia para o volume na primeira execução
+RUN composer create-project roots/bedrock /bedrock-base --no-interaction \
+    && chown -R www-data:www-data /bedrock-base
+
+COPY entrypoint.sh /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 WORKDIR /var/www/html
 
-# Permissões: uploads precisa ser gravável (será sobreposto por volume)
-RUN chown -R www-data:www-data /var/www/html \
-    && chmod -R 755 /var/www/html/web/app
-
-EXPOSE 9000
-
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD /usr/local/bin/healthcheck
-
-USER www-data
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["php-fpm"]

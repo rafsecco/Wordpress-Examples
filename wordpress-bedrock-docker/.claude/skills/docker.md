@@ -9,6 +9,7 @@
 
 ## Regras
 
+- instalar bedrock como multistage
 - não hardcode paths Windows
 - usar volumes relativos
 - evitar alterar Dockerfile sem necessidade

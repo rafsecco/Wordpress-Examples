@@ -1,55 +1,28 @@
-# =============================================================================
-# .gitignore — WordPress Bedrock Docker
-# =============================================================================
-
-# Variáveis de ambiente (NUNCA commitar!)
+# Ambiente
 .env
-.env.hml
-.env.production
+*.env.local
 
-# Conteúdo gerado pelo WordPress (não versionado)
-/site/web/app/uploads/
-/site/web/app/cache/
+# WordPress: Uploads (gerados em runtime)
+src/uploads/*
+!src/uploads/.gitkeep
 
-# Backups locais
-/backups/
+# Bedrock/Composer: temas WordPress padrão (wpackagist-theme/twenty*)
+src/themes/twenty*/
 
-# Logs
-*.log
+# Bedrock/Composer: mu-plugins automáticos do Bedrock
+src/mu-plugins/bedrock-autoloader.php
+src/mu-plugins/bedrock-disallow-indexing
 
-# Docker volumes locais
-.docker/
+# Bedrock/Composer: plugins gerenciados via composer.json
+# Preserva src/plugins/custom/ onde ficam os plugins próprios
+src/plugins/*
+!src/plugins/custom/
+!src/plugins/.gitkeep
+
+# Node
+node_modules/
 
 # OS
 .DS_Store
 Thumbs.db
-
-# IDE
-.idea/
-*.swp
-*.swo
-
-# VS Code — versiona apenas os arquivos do projeto
-!.vscode/
-.vscode/*
-!.vscode/extensions.json
-!.vscode/launch.json
-!.vscode/settings.json
-!.vscode/SETUP.md
-
-# Node (tema Sage ou similar)
-node_modules/
-.npm/
-dist/
-build/
-
-# =============================================================================
-# Tudo abaixo é gerado pelo Docker build — NÃO pertence ao repositório
-# =============================================================================
-# O vendor/, web/wp/ e o core do Bedrock ficam DENTRO DA IMAGEM Docker.
-# O repositório versiona apenas: site/web/app/ (seu tema e plugins).
-
-# Composer lock do Bedrock fica em docker/php/composer.lock (versionado)
-# O lock do site/ não existe mais — composer roda no build da imagem
-docker/php/vendor/
-docker/php/web/
+desktop.ini
